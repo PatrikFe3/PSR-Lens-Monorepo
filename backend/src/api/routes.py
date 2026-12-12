@@ -89,3 +89,5 @@ def mesh(design_id: str, name: str):
 def plate(design_id: str, number: int):
     return FileResponse(_file(design_id, 'plates', f'plate_{number}.stl'), media_type='model/stl',
                         filename=f'{design_id}_plate_{number}.stl')
+
+
