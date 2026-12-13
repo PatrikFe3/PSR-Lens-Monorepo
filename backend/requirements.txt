@@ -12,3 +12,6 @@ fastapi
 uvicorn
 pytest
 pytest-cov
+sqlalchemy>=2.0
+psycopg[binary]
+alembic
