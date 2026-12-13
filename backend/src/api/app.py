@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes import router
 
+from src.api.health import router as health_router
+
 app = FastAPI(title='AI 3D Print Assistant - backend', version='0.2.0')
 app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_methods=['*'], allow_headers=['*'])
-app.include_router(router)
+app.include_router(health_router)

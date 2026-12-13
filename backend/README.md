@@ -67,7 +67,7 @@ imports the API or the AI.
 ### `templates/`: part types
 | Module | Purpose | Pattern |
 |---|---|---|
-| `categories.py` | `Template`, `TemplateParams`, `BuildContext`, `BuiltPart`, `Body`, `Site`, `"auto"` values | **Template Method** (`parse → resolve → build`, `build` is abstract) |
+| `psr_database.py` | `Template`, `TemplateParams`, `BuildContext`, `BuiltPart`, `Body`, `Site`, `"auto"` values | **Template Method** (`parse → resolve → build`, `build` is abstract) |
 | `registry.py` | `default_templates()`: name → template | **Registry**, **open/closed**: a new part type is a new class |
 | `parts/*` | `enclosure`, `link`, `pedestal`, `sensor_mount`, `brick` | **Strategy** (one class per part type) |
 | `features/*` | `shell`, `standoffs`, `cutouts`, `vents`, `interfaces` (pin/bore, screws, dovetail, studs) | **Composable features**; interfaces use a **dispatch table** by feature name |

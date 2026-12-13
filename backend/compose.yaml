@@ -1,3 +1,5 @@
+name: psr-backend
+
 services:
   db:
     image: postgres:17
@@ -13,11 +15,6 @@ services:
       test: ["CMD-SHELL", "pg_isready -U psr -d psr"]
       interval: 5s
       retries: 10
-
-  adminer:
-    image: adminer
-    ports:
-      - "8081:8080"
 
 volumes:
   pgdata:
