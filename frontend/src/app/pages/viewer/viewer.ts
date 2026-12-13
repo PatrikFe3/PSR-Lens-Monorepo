@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DesignApi } from '../../services/design-api';
 import { DesignFailure, DesignSpec, Manifest } from '../../models/design.models';
+import { LibraryApi, LibraryItem } from '../../services/library-api';
 
 const SPEC: DesignSpec = {
   intent: 'Raspberry Pi 4 case with a camera on a turning arm',
@@ -35,6 +36,12 @@ export class Viewer {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
+  private readonly library = inject(LibraryApi);
+  private readonly loader = new GLTFLoader();
+  private readonly content = new THREE.Group();
+
+  readonly libraryItems = signal<LibraryItem[]>([]);
+
   readonly status = signal('Building the design please wait...');
 
   private renderer?: THREE.WebGLRenderer;
@@ -47,6 +54,7 @@ export class Viewer {
     afterNextRender(() => {
       this.setupScene();
       this.buildDesign();
+      this.library.list().subscribe(items => this.libraryItems.set(items));
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -62,7 +70,7 @@ export class Viewer {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    this.camera.up.set(0, 0, 1);                                
+    this.camera.up.set(0, 0, 1);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -70,8 +78,10 @@ export class Viewer {
     this.scene.add(sun);
 
     const grid = new THREE.GridHelper(400, 40, 0x888888, 0xcccccc);
-    grid.rotation.x = Math.PI / 2;                              
+    grid.rotation.x = Math.PI / 2;
     this.scene.add(grid);
+
+    this.scene.add(this.content);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.camera.position.set(250, -300, 220);
@@ -101,14 +111,16 @@ export class Viewer {
     });
   }
 
+
+
   private async showDesign(manifest: Manifest): Promise<void> {
-    const loader = new GLTFLoader();
+    this.clearContent();                                   // ← nové
     const bounds = new THREE.Box3();
 
     for (const [i, part] of manifest.parts.entries()) {
       const group = new THREE.Group();
       group.matrixAutoUpdate = false;
-      group.matrix.fromArray(part.world).transpose();         
+      group.matrix.fromArray(part.world).transpose();
 
       const material = new THREE.MeshStandardMaterial({
         color: COLOURS[i % COLOURS.length],
@@ -116,7 +128,7 @@ export class Viewer {
       });
 
       for (const body of part.bodies) {
-        const gltf = await loader.loadAsync(body.mesh);         
+        const gltf = await this.loader.loadAsync(body.mesh);   // ← this.loader
         gltf.scene.traverse(obj => {
           if (obj instanceof THREE.Mesh) {
             if (!obj.geometry.getAttribute('normal')) obj.geometry.computeVertexNormals();
@@ -142,5 +154,43 @@ export class Viewer {
     this.controls.target.copy(centre);
     this.camera.position.copy(centre).add(new THREE.Vector3(0.9, -1.1, 0.8).multiplyScalar(size));
     this.controls.update();
+  }
+
+  async showLibraryModel(item: LibraryItem): Promise<void> {
+    this.status.set(`Loading ${item.name}...`);
+    try {
+      const gltf = await this.loader.loadAsync(this.library.fileUrl(item));
+      this.clearContent();
+
+      const model = gltf.scene;
+      model.rotation.x = Math.PI / 2;
+      model.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const centre = box.getCenter(new THREE.Vector3());
+      model.position.set(-centre.x, -centre.y, -box.min.z);   // stred v XY, spodok na mriežke
+
+      const pivot = new THREE.Group();
+      pivot.add(model);
+      pivot.scale.setScalar(200 / Math.max(size.x, size.y, size.z));   // najdlhšia strana = 200 mm
+
+      this.content.add(pivot);
+      pivot.updateMatrixWorld(true);
+      this.frameCamera(new THREE.Box3().setFromObject(pivot));
+      this.status.set(item.name);
+    } catch {
+      this.status.set(`Could not load ${item.name}`);
+    }
+  }
+
+  private clearContent(): void {
+    this.content.traverse(obj => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry.dispose();
+        (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(m => m.dispose());
+      }
+    });
+    this.content.clear();
   }
 }
