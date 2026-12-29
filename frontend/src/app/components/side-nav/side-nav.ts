@@ -11,6 +11,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatIconModule } from '@angular/material/icon';
 import { ColorTheme, ThemeColor } from '../../services/color-theme';
 import { COMPACT_LAYOUT } from '../../layout/breakpoints';
+import { Navbar } from '../navbar/navbar';
 
 @Component({
   imports: [
@@ -18,7 +19,8 @@ import { COMPACT_LAYOUT } from '../../layout/breakpoints';
     MatToolbarModule, MatButtonModule,
     MatButtonToggle, MatButtonToggleGroup, 
     MatIconModule, RouterLink, 
-    RouterLinkActive, RouterOutlet
+    RouterLinkActive, RouterOutlet,
+    Navbar
   ],
   selector: 'app-side-nav',
   styleUrl: './side-nav.scss',
