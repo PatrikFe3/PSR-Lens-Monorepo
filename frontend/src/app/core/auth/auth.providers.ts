@@ -3,7 +3,7 @@ import {
   provideKeycloak, withAutoRefreshToken, AutoRefreshTokenService, UserActivityService,
   createInterceptorCondition, IncludeBearerTokenCondition, INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
 } from 'keycloak-angular';
-import { environment } from '../../environments/environment.dev';
+import { environment } from '../../environments/environment';
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
