@@ -2,3 +2,8 @@
     <div class="status">{{ status() }}</div>
     <canvas #canvas></canvas>
 </section>
+<aside class="library">
+  @for (item of libraryItems(); track item.file) {
+    <button type="button" (click)="showLibraryModel(item)">{{ item.name }}</button>
+  }
+</aside>

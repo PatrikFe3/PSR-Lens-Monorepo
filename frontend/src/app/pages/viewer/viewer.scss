@@ -13,6 +13,17 @@
   pointer-events: none;
 }
 
+.library {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 @container (max-width: 480px) {
   .status { top: .5rem; left: .5rem; font: var(--mat-sys-body-small); }
 }
